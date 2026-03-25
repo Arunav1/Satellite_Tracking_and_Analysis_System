@@ -1,0 +1,192 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Satellite Dashboard</title>
+    <link rel="stylesheet" href="style.css" />
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <h2>🛰️ SpaceSys</h2>
+        <ul>
+          <li onclick="showSection('home')">🏠 Home</li>
+          <li onclick="showSection('dashboard')">📊 Dashboard</li>
+          <li onclick="showSection('satellites')">🛰️ Satellites</li>
+          <li onclick="showSection('orbits')">🌍 Orbits</li>
+          <li onclick="showSection('visual')">🚀 Visualizer</li>
+        </ul>
+      </div>
+
+      <!-- Main -->
+      <div class="main">
+        <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+        <!-- HOME DASHBOARD -->
+        <div id="home" class="section">
+          <!-- HERO -->
+          <div class="hero">
+            <h1>🚀 SpaceSys</h1>
+            <p>Satellite Tracking & Orbit Intelligence Platform</p>
+          </div>
+
+          <!-- STATS PREVIEW -->
+          <div class="home-stats">
+            <div class="stat-card">
+              <h3>Total Satellites</h3>
+              <p id="homeTotal">--</p>
+            </div>
+
+            <div class="stat-card">
+              <h3>Active</h3>
+              <p id="homeActive">--</p>
+            </div>
+
+            <div class="stat-card">
+              <h3>Orbits</h3>
+              <p>LEO / MEO / GEO</p>
+            </div>
+          </div>
+
+          <!-- FEATURES -->
+          <div class="features">
+            <div class="feature-card" onclick="showSection('satellites')">
+              🛰️
+              <h3>Satellite Explorer</h3>
+              <p>Browse and search satellites</p>
+            </div>
+
+            <div class="feature-card" onclick="showSection('orbits')">
+              🌍
+              <h3>Orbit Explorer</h3>
+              <p>Analyze orbital data</p>
+            </div>
+
+            <div class="feature-card" onclick="showSection('dashboard')">
+              📊
+              <h3>Analytics Dashboard</h3>
+              <p>Visual insights & charts</p>
+            </div>
+
+            <div class="feature-card" onclick="showSection('visual')">
+              🚀
+              <h3>Live Visualizer</h3>
+              <p>Real-time orbit simulation</p>
+            </div>
+          </div>
+          <div class="footer">
+            <p><b>Developed by:</b> Arunabha Dutta</p>
+            <p>M.Tech CSE, IIIT Guwahati</p>
+            <p>📧 arunabha.dutta25m@gmail.com</p>
+          </div>
+        </div>
+
+        <!-- SATELLITES -->
+        <div id="satellites" class="section hidden">
+          <h2>🛰️ Satellite Explorer</h2>
+
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search satellites..."
+            onkeyup="filterSatellites()"
+          />
+
+          <button onclick="loadSatellites()">Load Satellites</button>
+
+          <div id="satGrid" class="sat-grid"></div>
+        </div>
+        <div id="orbits" class="section hidden">
+          <h2>🌍 Orbit Explorer</h2>
+
+          <input
+            type="text"
+            id="orbitSearch"
+            placeholder="Search satellites..."
+            onkeyup="filterOrbits()"
+          />
+
+          <button onclick="loadOrbits()">Load Orbits</button>
+
+          <div id="orbitGrid" class="orbit-grid"></div>
+        </div>
+
+        <div id="dashboard" class="section hidden">
+          <h1>📊 Dashboard</h1>
+
+          <!-- STAT CARDS -->
+          <div class="cards">
+            <div class="card">
+              <h3>Total Satellites</h3>
+              <p id="totalSat">0</p>
+            </div>
+            <div class="card">
+              <h3>Active</h3>
+              <p id="activeSat">0</p>
+            </div>
+            <div class="card">
+              <h3>Inactive</h3>
+              <p id="inactiveSat">0</p>
+            </div>
+          </div>
+          <div class="charts">
+            <div class="chart-box">
+              <canvas id="orbitChart"></canvas>
+            </div>
+            <div class="chart-box">
+              <canvas id="agencyChart"></canvas>
+            </div>
+          </div>
+
+          <div class="charts">
+            <div class="chart-box">
+              <canvas id="statusChart"></canvas>
+            </div>
+            <div class="chart-box">
+              <canvas id="orbitStatusChart"></canvas>
+            </div>
+          </div>
+
+          <!-- TABLE -->
+          <div class="table-box">
+            <h3>🏆 Top Agencies</h3>
+            <table id="agencyTable">
+              <thead>
+                <tr>
+                  <th>Agency</th>
+                  <th>Satellites</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- VISUALIZER -->
+        <div id="visual" class="section hidden">
+          <h2>🛰️ Orbit Visualization</h2>
+
+          <div class="visual-container">
+            <canvas id="orbitCanvas" width="600" height="600"></canvas>
+
+            <div id="satInfo" class="info-panel hidden">
+              <h3>🛰️ Satellite Info</h3>
+              <p id="infoText">Click a satellite...</p>
+            </div>
+          </div>
+
+          <!-- LEGEND -->
+          <div class="legend">
+            <span class="leo">● LEO</span>
+            <span class="meo">● MEO</span>
+            <span class="geo">● GEO</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
