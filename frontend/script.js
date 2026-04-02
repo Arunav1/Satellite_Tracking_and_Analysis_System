@@ -63,14 +63,58 @@ function displaySatellites(data) {
   grid.innerHTML = "";
 
   data.forEach((s) => {
-    grid.innerHTML += `
+    const satCardHTML = `
       <div class="sat-card">
         <div class="status ${s.status.toLowerCase()}">${s.status}</div>
         <h3>${s.name}</h3>
         <p>Type: ${s.type}</p>
         <p>Agency: ${s.agency}</p>
+        <div class="sat-card-actions">
+          <button class="btn-edit" data-id="${s.satellite_id}" data-action="edit">Edit</button>
+          <button class="btn-delete" data-id="${s.satellite_id}" data-action="delete">Delete</button>
+        </div>
       </div>
     `;
+    grid.innerHTML += satCardHTML;
+  });
+
+  // Attach event listeners to all buttons
+  document.querySelectorAll(".btn-edit").forEach((btn) => {
+    btn.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const satelliteId = parseInt(this.dataset.id);
+      const satellite = satellitesData.find(
+        (s) => s.satellite_id === satelliteId,
+      );
+      if (satellite) {
+        editSatellite(
+          satelliteId,
+          satellite.name,
+          satellite.type,
+          satellite.launch_date || "",
+          satellite.status,
+          satellite.agency_id,
+        );
+      }
+    });
+  });
+
+  document.querySelectorAll(".btn-delete").forEach((btn) => {
+    btn.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      console.log("Delete button clicked!");
+      const satelliteId = parseInt(this.dataset.id);
+      console.log("Satellite ID:", satelliteId);
+      const satellite = satellitesData.find(
+        (s) => s.satellite_id === satelliteId,
+      );
+      console.log("Found satellite:", satellite);
+      if (satellite) {
+        deleteSatellite(satelliteId, satellite.name);
+      }
+    });
   });
 }
 
@@ -483,6 +527,181 @@ function animate() {
   draw(); // draw everything
   requestAnimationFrame(animate); // loop forever
 }
+
+// ===============================
+// MODAL AND CRUD OPERATIONS
+// ===============================
+
+function openAddSatelliteModal() {
+  document.getElementById("modalTitle").innerText = "Add New Satellite";
+  document.getElementById("satelliteForm").reset();
+  document.getElementById("satelliteId").value = "";
+  document.getElementById("satelliteModal").classList.remove("hidden");
+}
+
+function closeSatelliteModal() {
+  document.getElementById("satelliteModal").classList.add("hidden");
+}
+
+function editSatellite(satelliteId, name, type, launchDate, status, agencyId) {
+  document.getElementById("modalTitle").innerText = "Edit Satellite";
+  document.getElementById("satelliteId").value = satelliteId;
+  document.getElementById("satName").value = name;
+  document.getElementById("satType").value = type;
+  document.getElementById("satLaunchDate").value = launchDate;
+  document.getElementById("satStatus").value = status;
+  document.getElementById("satAgencyId").value = agencyId;
+  document.getElementById("satelliteModal").classList.remove("hidden");
+}
+
+function saveSatellite(event) {
+  event.preventDefault();
+
+  const satelliteId = document.getElementById("satelliteId").value;
+  const name = document.getElementById("satName").value;
+  const type = document.getElementById("satType").value;
+  const launchDate = document.getElementById("satLaunchDate").value;
+  const status = document.getElementById("satStatus").value;
+  const agencyId = document.getElementById("satAgencyId").value;
+
+  const data = {
+    name: name,
+    type: type,
+    launch_date: launchDate,
+    status: status,
+    agency_id: parseInt(agencyId),
+  };
+
+  if (satelliteId) {
+    // UPDATE
+    fetch(`http://127.0.0.1:5001/satellite/${satelliteId}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    })
+      .then((res) => {
+        if (!res.ok) {
+          return res.json().then((data) => {
+            throw new Error(data.error || `HTTP error! status: ${res.status}`);
+          });
+        }
+        return res.json();
+      })
+      .then((result) => {
+        alert("Satellite updated successfully!");
+        closeSatelliteModal();
+        loadSatellites();
+      })
+      .catch((err) => {
+        console.error("Update error:", err);
+        alert("Error updating satellite: " + err.message);
+      });
+  } else {
+    // CREATE
+    fetch("http://127.0.0.1:5001/satellite", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    })
+      .then((res) => {
+        if (!res.ok) {
+          return res.json().then((data) => {
+            throw new Error(data.error || `HTTP error! status: ${res.status}`);
+          });
+        }
+        return res.json();
+      })
+      .then((result) => {
+        alert("Satellite added successfully!");
+        closeSatelliteModal();
+        loadSatellites();
+      })
+      .catch((err) => {
+        console.error("Add error:", err);
+        alert("Error adding satellite: " + err.message);
+      });
+  }
+}
+
+// Global variable to store satellite to delete
+let satelliteToDelete = null;
+
+function deleteSatellite(satelliteId, satelliteName) {
+  console.log("=== DELETE FUNCTION STARTED ===");
+  console.log(`Satellite ID: ${satelliteId}, Name: ${satelliteName}`);
+
+  // Store the satellite info
+  satelliteToDelete = { id: satelliteId, name: satelliteName };
+
+  // Show the custom confirmation modal
+  document.getElementById("deleteMessage").innerText =
+    `Are you sure you want to delete "${satelliteName}"?`;
+  document.getElementById("deleteConfirmModal").classList.remove("hidden");
+}
+
+function cancelDelete() {
+  console.log("Delete cancelled by user");
+  document.getElementById("deleteConfirmModal").classList.add("hidden");
+  satelliteToDelete = null;
+}
+
+function confirmDeleteAction() {
+  if (!satelliteToDelete) {
+    console.error("No satellite to delete!");
+    return;
+  }
+
+  const satelliteId = satelliteToDelete.id;
+  const satelliteName = satelliteToDelete.name;
+
+  console.log(`Confirmed delete for: ${satelliteName} (ID: ${satelliteId})`);
+  console.log(
+    `Sending DELETE request to http://127.0.0.1:5001/satellite/${satelliteId}`,
+  );
+
+  // Close the modal immediately
+  document.getElementById("deleteConfirmModal").classList.add("hidden");
+
+  fetch(`http://127.0.0.1:5001/satellite/${satelliteId}`, {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+    },
+  })
+    .then((res) => {
+      console.log(`⬇️ Response received with status: ${res.status}`);
+      if (!res.ok) {
+        return res.json().then((data) => {
+          console.error("❌ Server error:", data);
+          throw new Error(data.error || `HTTP error! status: ${res.status}`);
+        });
+      }
+      return res.json();
+    })
+    .then((result) => {
+      console.log("✅ Delete successful:", result);
+      alert("✅ Satellite deleted successfully!");
+      loadSatellites();
+      satelliteToDelete = null;
+    })
+    .catch((err) => {
+      console.error("❌ Delete failed:", err);
+      alert("❌ Error deleting satellite: " + err.message);
+      satelliteToDelete = null;
+    });
+}
+
+// Close modal when clicking outside of it
+window.onclick = function (event) {
+  let modal = document.getElementById("satelliteModal");
+  if (event.target === modal) {
+    closeSatelliteModal();
+  }
+};
 
 window.onload = function () {
   showSection("home");
