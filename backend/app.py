@@ -1,16 +1,17 @@
 from flask import Flask, jsonify, request
 import mysql.connector
 from flask_cors import CORS
+import os
 
 app = Flask(__name__)
 CORS(app, methods=['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'])
 
-# Database connection configuration
+# Database connection configuration - supports environment variables for cloud deployment
 db_config = {
-    "host": "localhost",
-    "user": "root",
-    "password": "Dutta12345@",
-    "database": "satellite_db"
+    "host": os.getenv("DB_HOST", "localhost"),
+    "user": os.getenv("DB_USER", "root"),
+    "password": os.getenv("DB_PASSWORD", "Dutta12345@"),
+    "database": os.getenv("DB_NAME", "satellite_db")
 }
 
 def get_db():
@@ -268,4 +269,6 @@ def dashboard():
             pass
 
 if __name__ == '__main__':
-    app.run(debug=True, port=5001)
+    port = int(os.getenv("PORT", 5001))
+    debug_mode = os.getenv("DEBUG", "False") == "True"
+    app.run(debug=debug_mode, port=port, host='0.0.0.0')
